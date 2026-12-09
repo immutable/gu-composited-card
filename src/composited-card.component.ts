@@ -14,6 +14,7 @@ import {
   profileArtworkLayersCompositionTemplate
 } from './templating';
 
+import { fitNameText } from './fit-name-text';
 import './assets/fonts.css';
 import { getStyles } from './styles';
 import { type } from 'os';
@@ -172,10 +173,18 @@ export class CompositedCard extends LitElement {
   connectedCallback() {
     super.connectedCallback();
     ro.observe(this);
+    // The name is measured, so measure again once the card fonts arrive:
+    // before that the fallback serif has different widths.
+    const fonts = (document as any).fonts;
+    if (fonts) {
+      fonts.addEventListener?.('loadingdone', this.handleFontsLoaded);
+      fonts.ready?.then(this.handleFontsLoaded);
+    }
   }
   disconnectedCallback() {
     super.disconnectedCallback();
     ro.unobserve(this);
+    (document as any).fonts?.removeEventListener?.('loadingdone', this.handleFontsLoaded);
   }
   updated(changedProps) {
     changedProps.forEach((oldValue, propName) => {
@@ -183,8 +192,21 @@ export class CompositedCard extends LitElement {
         this.getProtoDataFromApi();
       } else if (propName === 'inputProtoData' || propName === 'inputCompositionData') {
         this.getProtoDataFromInput(propName);
-      } 
+      }
     });
+    this.fitNameText();
+  }
+
+  private handleFontsLoaded = () => this.fitNameText();
+
+  /**
+   * Shrink the name to fit its plate (see fit-name-text.ts). Runs after
+   * every render, so resizes and data changes re-fit from the base size.
+   */
+  public fitNameText() {
+    const box = this.shadowRoot?.querySelector('.card__nameText') as HTMLElement;
+    const inner = box?.querySelector('.card__nameText__inner') as HTMLElement;
+    if (box && inner) fitNameText(box, inner);
   }
 
   /**

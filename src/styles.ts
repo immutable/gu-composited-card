@@ -151,6 +151,10 @@ export const getStyles = () => css`
     margin: auto;
   }
 
+  .card__nameText__word {
+    white-space: nowrap;
+  }
+
   .card__attackText {
     position: absolute;
     ${boldOutlinedText}
