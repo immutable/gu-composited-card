@@ -48,6 +48,18 @@ export const loadingTemplate = () => html`
   </div>
 `;
 
+// Each word of the name is its own no-wrap span, so when a long name wraps
+// onto two lines (see fit-name-text.ts) it breaks between words, never at the
+// hyphen in "Body-Double".
+const nameWordsTemplate = (name: string) =>
+  String(name || '')
+    .trim()
+    .split(/\s+/)
+    .map(
+      (word, i) =>
+        html`${i ? ' ' : ''}<span class="card__nameText__word">${word}</span>`,
+    );
+
 const guImagesUrl = 'https://images.godsunchained.com';
 
 // @NOTE: Due to the dsesire to not crop card layer images down to a rectangle,
@@ -480,9 +492,7 @@ export const textLayersTemplate = ({
         : ''}"
       style=${nameTextStyles}
     >
-      <div class="card__nameText__inner">
-        ${name}
-      </div>
+      <div class="card__nameText__inner">${nameWordsTemplate(name)}</div>
     </div>
 
     <autofit-description-text
@@ -872,9 +882,7 @@ export const textLayersCompositionTemplate = ({
         : ''}"
       style=${nameTextStyles}
     >
-      <div class="card__nameText__inner">
-        ${name}
-      </div>
+      <div class="card__nameText__inner">${nameWordsTemplate(name)}</div>
     </div>
 
     <autofit-description-text
