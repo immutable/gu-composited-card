@@ -67,13 +67,57 @@ const guImagesUrl = 'https://images.godsunchained.com';
 // and this is why for example:
 // we loading the "normal" asset size, and tell the browser it's actually the "small" size
 
+// Filter value that marks a card as an "error" card on any proto and quality.
+// Unlike other filter values it needs no per-illustration art on the CDN: the
+// illustration is dimmed and a chain is drawn over it by the component itself.
+export const CHAINED_FILTER = 'chained';
+
+const buildChainSvg = () => {
+  // One chain drawn along the x axis through the centre of a 100x100 box,
+  // then placed twice (rotated +45 and -45 degrees) to form a cross.
+  const pitch = 13;
+  const links: string[] = [];
+  for (let i = -4; i <= 4; i++) {
+    const cx = 50 + i * pitch;
+    if (i % 2 === 0) {
+      // link seen face-on: an open oval
+      links.push(
+        `<rect x="${cx - 9}" y="44.5" width="18" height="11" rx="5.5" fill="none" stroke="#17120e" stroke-width="5.4"/>` +
+        `<rect x="${cx - 9}" y="44.5" width="18" height="11" rx="5.5" fill="none" stroke="#efe9dc" stroke-width="3.2"/>`,
+      );
+    } else {
+      // link seen edge-on: a solid bar threaded through its neighbours
+      links.push(
+        `<rect x="${cx - 8.5}" y="47.4" width="17" height="5.2" rx="2.6" fill="#efe9dc" stroke="#17120e" stroke-width="1.1"/>`,
+      );
+    }
+  }
+  const chain = links.join('');
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">` +
+    `<g transform="rotate(45 50 50)">${chain}</g>` +
+    `<g transform="rotate(-45 50 50)">${chain}</g>` +
+    `</svg>`
+  );
+};
+
+const chainOverlayStyles = styleMap({
+  backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(buildChainSvg())}")`,
+});
+
+export const chainedOverlayTemplate = () => html`
+  <div class="card__artworkOverlay" style=${chainOverlayStyles}></div>
+`;
+
+
 export const baseArtworkLayersTemplate = ({
   id,
   responsiveSrcsetSizes = `${artQualities.normal}px`,
   imageSrc = guImagesUrl,
+  chained = false,
 }) => {
   return html`
-    <picture class="card__artwork">
+    <picture class="card__artwork ${chained ? 'card__artwork--chained' : ''}">
       <source
         srcset="
           ${imageSrc}/art2/${artQualities.normal}/${id}.webp ${artQualities.small}w,
@@ -105,6 +149,7 @@ export const baseArtworkLayersTemplate = ({
         class="card__artwork__img"
       />
     </picture>
+    ${chained ? chainedOverlayTemplate() : null}
   `;
 };
 
@@ -539,9 +584,10 @@ export const baseArtworkLayersCompositionTemplate = ({
   illustration,
   responsiveSrcsetSizes = `${artQualities.normal}px`,
   imageSrc = guImagesUrl,
+  chained = false,
 }) => {
   return html`
-    <picture class="card__artwork">
+    <picture class="card__artwork ${chained ? 'card__artwork--chained' : ''}">
       <source
         srcset="
           ${imageSrc}/art2/${artQualities.normal}/${illustration[0]}.webp ${artQualities.small}w,
@@ -573,6 +619,7 @@ export const baseArtworkLayersCompositionTemplate = ({
         class="card__artwork__img"
       />
     </picture>
+    ${chained ? chainedOverlayTemplate() : null}
   `;
 };
 

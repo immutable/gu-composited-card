@@ -11,7 +11,8 @@ import {
   baseArtworkLayersCompositionTemplate,
   imageLayersCompositionTemplate,
   textLayersCompositionTemplate,
-  profileArtworkLayersCompositionTemplate
+  profileArtworkLayersCompositionTemplate,
+  CHAINED_FILTER,
 } from './templating';
 
 import { fitNameText } from './fit-name-text';
@@ -297,13 +298,17 @@ export class CompositedCard extends LitElement {
    */
   render() {
 
+    // The "chained" filter is drawn by the component on any card and quality.
+    // Every other filter value swaps in "<illustration>-<filter>" art (v2 only).
+    const isChained = this.filter === CHAINED_FILTER;
+
     if (this.compositionVersion == 2) {
 
       if(this.format == "profile") {
         return this.renderProfile()
       }
 
-      if(this.filter && this.filter.length > 0) {
+      if(this.filter && this.filter.length > 0 && !isChained) {
         let filterVal = "-" + this.filter
         if(this.compositionCardData.composition.illustration[0] != null && !this.compositionCardData.composition.illustration[0].includes(filterVal)) {
           this.compositionCardData.composition.illustration[0] += filterVal //Apply filter to first value of illustration
@@ -313,6 +318,7 @@ export class CompositedCard extends LitElement {
       const baseArtworkLayersCompositionTemplateData = {
         illustration: this.compositionCardData.composition.illustration,
         responsiveSrcsetSizes: this.responsiveSrcsetSizes,
+        chained: isChained,
       }
 
       if(this.illustrationSource?.length > 0) baseArtworkLayersCompositionTemplateData["imageSrc"] = this.illustrationSource
@@ -350,6 +356,7 @@ export class CompositedCard extends LitElement {
       const baseArtworkLayersTemplateData = {
         id: this.compositionCardData.id,
         responsiveSrcsetSizes: this.responsiveSrcsetSizes,
+        chained: isChained,
       }
 
       if(this.illustrationSource?.length > 0) baseArtworkLayersTemplateData["imageSrc"] = this.illustrationSource
