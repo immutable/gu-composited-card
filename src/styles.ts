@@ -97,6 +97,22 @@ export const getStyles = () => css`
     height: 100%;
   }
 
+  /* "chained" filter: marks an error card. Dim the illustration and lay a
+     chain over the art window; the frame layers that follow cover its edges. */
+  .card__artwork--chained .card__artwork__img {
+    filter: grayscale(1) brightness(0.4) contrast(1.1);
+  }
+
+  .card__artworkOverlay {
+    position: absolute;
+    width: 64%;
+    padding-bottom: 64%;
+    right: 15%;
+    top: 12%;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
   .card__baseLayer,
   .card__manaLayer,
   .card__rarityLayer,
